@@ -1,0 +1,28 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Flask / App
+uploads/*
+!uploads/.gitkeep
+database/wheatguard.db
+.env
+
+# Models (large files — use Git LFS or share separately)
+models/*.h5
+models/*.pkl
+
+# Dataset
+dataset/
+
+# VS Code
+.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db

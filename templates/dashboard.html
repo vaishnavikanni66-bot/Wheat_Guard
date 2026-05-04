@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block body %}
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="/dashboard" class="nav-brand">
+    <img src="/static/assets/wheat-logo.png" width="32" height="32" alt="Logo" />
+    <span data-i18n="appName">WheatGuard AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-link active" data-i18n="dashboard">Dashboard</a>
+    <a href="/history"   class="nav-link" data-i18n="history">History</a>
+  </div>
+  <div class="nav-actions">
+    <div class="lang-bar">
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('kn')">ಕ</button>
+      <button class="lang-btn" onclick="setLang('hi')">हि</button>
+    </div>
+    <button class="btn btn-outline btn-sm logout-btn" onclick="logout()" data-i18n="logout">Logout</button>
+  </div>
+</nav>
+
+<main class="page-main">
+
+  <!-- Welcome banner -->
+  <div class="welcome-banner">
+    <img src="/static/assets/anime-farmer.jpg" alt="Farmer" class="welcome-avatar" />
+    <div>
+      <h1 class="welcome-title">
+        <span data-i18n="welcomeBack">Welcome back</span>,
+        <span class="text-gradient" id="username-display">…</span>
+      </h1>
+      <p class="text-muted" data-i18n="getStarted">Get started by uploading a wheat image</p>
+    </div>
+  </div>
+
+  <!-- Upload card -->
+  <div class="card shadow-green" id="upload-card">
+    <!-- Card header with background image -->
+    <div class="card-hero">
+      <img src="/static/assets/wheat-grains.jpg" alt="Wheat grains" class="card-hero-bg" />
+      <div class="card-hero-overlay"></div>
+      <div class="card-hero-text">
+        <h2 data-i18n="diagnosisTitle">Upload Wheat Image</h2>
+        <p data-i18n="diagnosisDesc">Upload or capture a photo of wheat leaves for disease detection</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Drop zone (shown when no image) -->
+      <div id="drop-zone"
+           class="drop-zone"
+           ondragover="onDragOver(event)"
+           ondragleave="onDragLeave(event)"
+           ondrop="onDrop(event)">
+
+        <div class="drop-icon-wrap">
+          <svg class="drop-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021
+                 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+        </div>
+
+        <p class="drop-title" data-i18n="dragDrop">Drag & drop an image here</p>
+        <p class="drop-sub text-muted" data-i18n="supportedFormats">JPG, PNG, WEBP up to 10MB</p>
+
+        <div class="drop-btns">
+          <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159
+                   m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.909
+                   M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25
+                   3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+            </svg>
+            <span data-i18n="uploadImage">Upload Image</span>
+          </button>
+          <span class="text-muted" data-i18n="orText">or</span>
+          <button class="btn btn-outline" onclick="document.getElementById('camera-input').click()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175
+                   C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25
+                   2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865
+                   0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192
+                   0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0
+                   00-1.736 1.04l-.821 1.316z" />
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+            </svg>
+            <span data-i18n="takePhoto">Take Photo</span>
+          </button>
+        </div>
+
+        <input id="file-input"   type="file" accept="image/*"         class="hidden" onchange="onFileChange(this)" />
+        <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="onFileChange(this)" />
+      </div>
+
+      <!-- Preview + analyse (shown when image selected) -->
+      <div id="preview-zone" class="hidden">
+        <div class="preview-wrap">
+          <img id="preview-img" src="" alt="Selected wheat" class="preview-img" />
+          <button class="preview-close" onclick="resetDiagnosis()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <button id="btn-diagnose" class="btn btn-primary btn-full" onclick="runDiagnosis()">
+          <span data-i18n="diagnose">Diagnose</span>
+        </button>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /upload-card -->
+
+  <!-- Result card (hidden initially) -->
+  <div id="result-card" class="hidden">
+    <div class="card shadow-green result-card" id="result-inner"></div>
+    <button class="btn btn-outline btn-full mt-4" onclick="resetDiagnosis()">
+      <span data-i18n="diagnose">New Diagnosis</span>
+    </button>
+  </div>
+
+  <!-- CV segment info (debug/info panel) -->
+  <div id="segment-panel" class="segment-panel hidden">
+    <h3>🔬 <span data-i18n="cvAnalysis">Image Analysis</span></h3>
+    <div id="segment-bars"></div>
+  </div>
+
+</main>
+
+<!-- Bottom nav bar (mobile) -->
+<nav class="bottom-nav">
+  <a href="/dashboard" class="bottom-nav-item active">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1
+           1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    </svg>
+    <span data-i18n="dashboard">Dashboard</span>
+  </a>
+  <a href="/history" class="bottom-nav-item">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span data-i18n="history">History</span>
+  </a>
+</nav>
+
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
